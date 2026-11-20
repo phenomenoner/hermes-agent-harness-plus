@@ -153,6 +153,27 @@ Keep the raw observation in the local diagnostic receipt and report the normaliz
 difference in the alert. This preserves evidence without making presentation order
 part of the health contract.
 
+### Compare upstream revisions with verified source
+
+Keep scheduled comparisons useful when upstream moves a file. For example, a
+stable release may still use the old path after the development branch moves it.
+
+1. Resolve each branch or release tag to a commit before reading source. Select
+   paths separately at each pinned commit. Verify that the selected file contains
+   the expected symbol or interface, not just a matching filename.
+2. Compare each tracked branch or release channel with its own last verified
+   snapshot. Keep that comparison across a layout change instead of resetting
+   the baseline. Record the commit and selected paths with the result.
+3. If a required fetch fails, a source listing used to resolve a path is
+   incomplete, or a required interface cannot be verified, report which revision
+   is unverified and preserve its last verified snapshot. Stay quiet only when
+   every required comparison succeeds and none finds a relevant change.
+
+Test the old and moved layouts together, a real source change, and an incomplete
+read that must leave the baseline untouched. After a repair, check a fresh
+receipt from the normal schedule to verify the monitor. Qualify the deployed
+runtime separately with its own behavior check.
+
 ### Attribute alerts to the failing layer
 
 Preserve the child script's exit status and specific diagnostic before a scheduler
