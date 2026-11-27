@@ -54,6 +54,26 @@ Check the actual handoff target, not only the source file.
 - If a delivery tool reports success but the item is not visible immediately,
   re-check the target state before creating duplicate artifacts.
 
+### Verify released packages at the download URL
+
+Give readers the exact files you intended to share. For a versioned release:
+
+1. Before publishing, record the source commit and the expected filename, byte
+   size, and SHA-256 of each finished asset. If the release uses a tag, verify
+   the commit it points to. If you rebuilt a tested package, record the new
+   digest and run any required checks against that build. An unchanged source
+   tree or version string does not make two packages byte-identical.
+2. After publishing, download each complete file from its final reader-facing
+   URL. For a public release, use an unauthenticated client. Compare the exact
+   asset list, byte sizes, and SHA-256 digests with the prepublication manifest.
+   A successful upload, visible filename, or `HEAD` request does not verify
+   the downloaded bytes.
+3. Report source and tag verification, download verification, and install or
+   runtime verification separately. Matching downloads prove which bytes are
+   available, not whether they install or run. Treat missing or mismatched
+   files as an incomplete handoff; reconcile the existing release before
+   retrying an upload or publishing again.
+
 ## 5. Scan the public surface
 
 Before committing or publishing, scan public files for:

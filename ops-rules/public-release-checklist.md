@@ -32,3 +32,9 @@ into a clean staging repository, add a defensive `.gitignore`, and scan before
 
 A reader should understand the value in 30 seconds. Put the story in the README
 and website. Put deep details in `docs/technical/`.
+
+## 6. Verify what readers download
+
+When the release includes packaged downloads, use the
+[artifact handoff checks](artifact-handoff-checklist.md#verify-released-packages-at-the-download-url)
+to verify the published files against the prepublication manifest.
