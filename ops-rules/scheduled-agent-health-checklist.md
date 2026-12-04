@@ -300,13 +300,34 @@ unverified scheduled path, and an old alert does not trigger unnecessary repair:
 | Layer | Evidence to record | What it does not prove |
 |---|---|---|
 | Artifact or service | The exact output generation passes its checks, or a fresh domain query succeeds | The unattended runner executed successfully |
-| Scheduled execution | The intended runner dispatched the job and produced verified output; record whether the trigger was manual or natural | The next natural run will succeed |
+| Scheduled execution | A finished execution record and the saved result for that same run | The expected work was performed rather than skipped |
+| Notification | The delivery outcome for that run and intended destination, or recorded suppression when silence was expected | A delivered alert proves the underlying work succeeded |
 | Incident lifecycle | The incident record was read back after an authorized acknowledgment or resolution | Acknowledgment alone proves recovery |
 
+### Follow one run from trigger to outcome
+
+1. Find the exact execution by run ID, or by job and scheduled time if the runner
+   has no run ID. Record whether it was scheduler-triggered or manual. A claim or
+   start record without a terminal result shows progress, not success or failure.
+2. Read that execution's result. Check whether the job did the expected work,
+   skipped it by design, or stopped before completing it. If work was expected,
+   match the artifact or domain check to the output generation from that run.
+3. Check the delivery outcome for the same execution. For a notification,
+   verify the runner's delivery record or the destination receipt. For a quiet
+   run, check that the expected suppression was recorded. Keep intentional
+   silence, delivery failure, and unknown delivery separate. A saved response
+   is not a delivery receipt.
+
+For example, a refresh job can finish quietly because its input has not changed.
+Record that as a successful skip; do not attribute an older artifact to that run.
+Likewise, a correctly delivered failure alert does not turn a failed refresh
+into a successful one.
+
 After a direct repair or manual rerun, report the verified result and keep natural
-schedule recovery pending until the existing schedule runs and its output is
-checked. Do not rewrite historical failures as successes or add a duplicate job
-just to make the status look current.
+schedule recovery pending until the existing scheduler triggers a later run and
+its expected outcome is verified. Keep historical outcomes intact. Reconcile
+missing evidence before repeating work that could publish an artifact or send a
+duplicate alert.
 
 If current health checks pass but a historical alert remains open, inspect that
 incident's timeline and use the runner's supported acknowledgment or resolution
