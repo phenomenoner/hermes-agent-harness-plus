@@ -334,6 +334,26 @@ incident's timeline and use the runner's supported acknowledgment or resolution
 flow when authorized. Read back the resulting state; do not edit its database
 directly or restart a healthy dependency just to clear an alert.
 
+### Verify time-limited inputs at the point of use
+
+Keep reports and services from treating old inputs as current. Track each
+input's validity separately from the scheduled run and the incident:
+
+1. Record the exact source version or digest, the evidence that qualifies it,
+   and its expiration time with a time zone. A skipped check, closed incident,
+   or refreshed output timestamp does not extend the validity window.
+2. If the input expires before it is revalidated, have the current report or
+   service mark the affected result as stale or unavailable according to its
+   contract. Keep unrelated valid inputs and historical snapshots intact.
+3. When revalidation succeeds, check the actual downstream file, page, or API
+   response. Match it to the newly qualified input before reporting recovery;
+   a fresh verification record alone does not prove the consumer adopted it.
+
+For example, an equipment dashboard may still show a cached pass after an
+inspection expires. Verify that the live dashboard marks that inspection as
+stale at expiration, then confirm that its restored status points to the new
+inspection record.
+
 Bind each verification receipt to its artifact or service generation, check
 scope, and observation time. A later summary that did not inspect the artifact
 is not evidence that an earlier verified result failed. Reuse the receipt while
