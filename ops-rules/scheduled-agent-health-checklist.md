@@ -222,6 +222,29 @@ Look for:
 - partial attempts that did not update the job's normal status field;
 - dependency failures that were swallowed by a wrapper script.
 
+### Reconcile missed ticks before rerunning
+
+After a restart or scheduler delay, record the original scheduled time and its
+time zone separately from the actual start time of any later attempt. A current
+`last_status` or a later `next_run` does not explain what happened to that tick.
+Use the scheduler's record for the original time to distinguish these cases:
+
+- **Skipped:** The scheduler explicitly advanced past the occurrence without
+  dispatching it. This is a missed tick, not a job failure.
+- **Catch-up pending:** The scheduler registered or claimed a late attempt.
+  Without start evidence, execution is unconfirmed. If it started but has no
+  terminal result, keep its outcome pending or unknown rather than assuming
+  success or failure.
+- **Outcome unknown:** No matching scheduler decision or execution can be
+  verified. Report the evidence gap rather than inferring a skip or failure.
+
+If a catch-up attempt finishes, verify its work and delivery using
+[the exact-run checks](#follow-one-run-from-trigger-to-outcome). Record that
+result as a late run, not an on-time one. Before triggering a manual rerun,
+check whether another attempt is queued or running, and whether it already
+published an artifact or sent a notification. Hold the rerun while an attempt
+is active or its external effects are uncertain.
+
 ## 5. Keep successful runs quiet
 
 For recurring maintenance, make the healthy path produce no output or a compact
