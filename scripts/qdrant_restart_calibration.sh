@@ -98,9 +98,11 @@ if run_healthcheck >"$OUT_FILE" 2>&1; then
     cat "$OUT_FILE"
   fi
   exit 0
+else
+  # Capture the health check's status before the if command replaces it.
+  STATUS=$?
 fi
 
-STATUS=$?
 CURRENT_STARTED_AT="$(container_started_at)"
 RESTART_DETECTED=0
 if [[ -n "$CURRENT_STARTED_AT" && -n "$LAST_STARTED_AT" && "$CURRENT_STARTED_AT" != "$LAST_STARTED_AT" ]]; then

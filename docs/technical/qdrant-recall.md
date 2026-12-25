@@ -121,10 +121,15 @@ healthy calibration.
 QDRANT_CONTAINER=qdrant-hermes scripts/qdrant_restart_calibration.sh
 ```
 
-Set `QDRANT_REPAIR_CMD` if you want to chain a local repair command after a
-failed calibration. Keep repair commands environment-specific; the public helper
-only detects, verifies, and delegates repair so it does not make assumptions
-about your storage layout or corpus sources.
+Without a repair command, a failed calibration returns the health check's exit
+code so a scheduler can record the failure. If you set `QDRANT_REPAIR_CMD`, the
+helper logs the original health check's exit code and returns the repair
+command's status. A successful repair command is not a new health check; verify
+recall separately after repair.
+
+Keep repair commands environment-specific; the public helper detects and
+verifies health, then delegates repairs without making assumptions about your
+storage layout or corpus sources.
 
 ## Repair strategy
 
